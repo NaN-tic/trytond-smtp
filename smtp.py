@@ -14,6 +14,10 @@ logger = logging.getLogger(__name__)
 PRODUCTION_ENV = config.getboolean('database', 'production', default=False)
 
 
+class SMTPSendingRateExceeded(UserError):
+    pass
+
+
 class SmtpServer(ModelSQL, ModelView):
     'SMTP Servers'
     __name__ = 'smtp.server'
@@ -165,7 +169,12 @@ class SmtpServer(ModelSQL, ModelView):
             return True
         except smtplib.SMTPException as error:
             logger.error('SMTPException: %s', error)
-            raise UserError(gettext('smtp.smtp_exception', error=error))
+            message = gettext('smtp.smtp_exception', error=error)
+            if (isinstance(error, smtplib.SMTPDataError)
+                    and error.smtp_code == 454
+                    and b'maximum sending rate exceeded' in error.smtp_error.lower()):
+                raise SMTPSendingRateExceeded(message) from error
+            raise UserError(message) from error
         except smtplib.socket.error as error:
             logger.error('socket.error: %s', error)
             raise UserError(gettext('smtp.smtp_server_error', error=error))
