@@ -218,3 +218,11 @@ msgstr "Modelos"
 msgctxt "view:smtp.server:"
 msgid "Server"
 msgstr "Servidor"
+
+msgctxt "model:smtp.server,string:"
+msgid "Smtp Server"
+msgstr "Servidor SMTP"
+
+msgctxt "model:smtp.server-ir.model,string:"
+msgid "Smtp Server - Model"
+msgstr "Servidor SMTP - Modelo"
